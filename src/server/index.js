@@ -369,7 +369,7 @@ export async function HTML({
         mergeTranslationSource(activeTranslations, file.translations, langRegion, lang);
     }
 
-    const organization_id = file?.organization_id;
+    const organizationId = file?.organizationId;
     const host = urlObject?.hostname;
     const rootFilePath = file?.path || file?.pathname || "/";
     let rootHtml = file?.src || "";
@@ -421,7 +421,7 @@ export async function HTML({
                                     array: "files",
                                     filter: { query: { pathname } },
                                     state,
-                                    organization_id
+                                    organizationId
                                 });
                                 fetchedFile = data?.object?.[0] || null;
                                 const cacheControl = Object.entries(fetchedFile?.headers || {})
@@ -521,7 +521,7 @@ export async function HTML({
                                         ...(objectId && { object: documentSelector(objectId) }),
                                         filter,
                                         state,
-                                        organization_id
+                                        organizationId
                                     });
                                     if (data?.object?.[0]) data = data.object[0];
                                     dbCache.set(cacheKey, data);

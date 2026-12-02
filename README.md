@@ -106,7 +106,7 @@ const html = await HTML({
   file: {
     src: `<html><body><h1 array="posts" object="post-id" key="title"></h1></body></html>`,
     pathname: "/pages/dashboard.html",
-    organization_id: "organization-id"
+    organizationId: "organization-id"
   },
   organization: { languages: ["en"] },
   urlObject: new URL("https://example.com/pages/dashboard.html"),
