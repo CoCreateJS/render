@@ -48,7 +48,7 @@ test('explicit setter false disables a shared transformation', async () => {
 test('CRUD transformations are independent for elements sharing cached records', async () => {
     let requests = 0;
     const result = await render('<main><div array="parts" object="one" key="src" value-replace="NAME" value-replacement="First"></div><div array="parts" object="one" key="src" set-value-replace="NAME" set-value-replacement="Second"></div></main>', {
-        crud: { send: async () => { requests++; return { object: [{ src: '<p>NAME</p>' }] }; } }
+        db: { execute: async () => { requests++; return { object: [{ src: '<p>NAME</p>' }] }; } }
     });
     assert.equal(requests, 1);
     assert.match(result, /<p>First<\/p>/);
@@ -60,8 +60,8 @@ test('CRUD identity without a key preserves element content', async () => {
     const result = await render(
         '<button array="ai-messages" object="message-id"><i>Delete</i></button>',
         {
-            crud: {
-                send: async () => {
+            db: {
+                execute: async () => {
                     requests++;
                     return { object: [{ content: 'must not render' }] };
                 }
@@ -77,7 +77,7 @@ test('CRUD identity without a key preserves element content', async () => {
 
 test('decoding and type conversion work without browser globals', async () => {
     const result = await render('<div array="parts" key="src" set-value-decode="json" set-value-type="array.$keys"></div>', {
-        crud: { send: async () => ({ object: [{ src: '{"name":"APIs"}' }] }) }
+        db: { execute: async () => ({ object: [{ src: '{"name":"APIs"}' }] }) }
     });
     assert.match(result, /\[\s*"name"\s*\]/);
     const decoded = await render('<div src="/part.html" set-value-decode="html-entities"></div>', {

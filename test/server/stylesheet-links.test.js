@@ -25,7 +25,7 @@ test('preserves links from recursively fetched fragments without creating a head
 
 test('preserves links from data fragments without creating a head', async () => {
     const result = await render('<main><div array="components" key="src"></div></main>', {
-        crud: { send: async () => ({ object: [{ src: `<section>${link}</section>` }] }) }
+        db: { execute: async () => ({ object: [{ src: `<section>${link}</section>` }] }) }
     });
     assert.doesNotMatch(result, /<head\b/i);
     assert.ok(result.includes(`<section>${link}</section>`));
@@ -63,8 +63,8 @@ for (const hasHead of [true, false]) {
             };
             const options = {
                 ...(useFileResolver ? { resolveFile } : {}),
-                crud: {
-                    send: async (request) => {
+                db: {
+                    execute: async (request) => {
                         if (request.array === 'files') {
                             return { object: [await resolveFile(request.filter.query.pathname)] };
                         }

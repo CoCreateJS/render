@@ -1,4 +1,4 @@
-import { checkValue, ObjectId, HTMLScanner, getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
+import { documentSelector, checkValue, ObjectId, HTMLScanner, getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
 
 
 function transformChunk(element, value) {
@@ -355,7 +355,7 @@ export async function HTML({
     theme,
     state,
     resolveFile,
-    crud,
+    db,
     maxDepth = DEFAULT_MAX_DEPTH
 }) {
     let dep = [];
@@ -414,8 +414,8 @@ export async function HTML({
                             let fetchedFile = null;
                             if (typeof resolveFile === "function") {
                                 fetchedFile = await resolveFile(pathname);
-                            } else if (crud) {
-                                const data = await crud.send({
+                            } else if (db) {
+                                const data = await db.execute({
                                     method: "object.read",
                                     host,
                                     array: "files",
@@ -487,10 +487,10 @@ export async function HTML({
                         shouldProcess = false;
                     }
 
-                    if (shouldProcess && crud) {
+                    if (shouldProcess && db) {
                         const array = el.getAttribute("array");
                         const key = el.getAttribute("key");
-                        const _id = el.getAttribute("object") || "";
+                        const objectId = el.getAttribute("object") || "";
                         const filterAttr = el.getAttribute("filter");
                         let filter = {};
 
@@ -501,7 +501,7 @@ export async function HTML({
                         if (array && checkValue(array) && (!key || checkValue(key))) {
                             const keyStr = key ? `-${key}` : "";
                             const filterKeyStr = filterAttr ? `-${filterAttr}` : "";
-                            const crudKey = `data:${_id}${array}${keyStr}${filterKeyStr}`;
+                            const crudKey = `data:${objectId}${array}${keyStr}${filterKeyStr}`;
 
                             if (dep.includes(crudKey)) {
                                 throw new Error(`Infinite loop detected: Parent context "${lastKey}" requested data key "${crudKey}", which is already in active chain: ${dep.join(" -> ")}`);
@@ -509,17 +509,17 @@ export async function HTML({
 
                             dep.push(crudKey);
                             try {
-                                const cacheKey = `${_id}${array}${filterKeyStr}`;
+                                const cacheKey = `${objectId}${array}${filterKeyStr}`;
                                 let data;
 
                                 if (dbCache.has(cacheKey)) {
                                     data = dbCache.get(cacheKey);
                                 } else {
-                                    data = await crud.send({
+                                    data = await db.execute({
                                         method: "object.read",
                                         host,
                                         array,
-                                        object: _id ? { _id } : "",
+                                        ...(objectId && { object: documentSelector(objectId) }),
                                         filter,
                                         state,
                                         organization_id
