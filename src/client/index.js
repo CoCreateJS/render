@@ -212,8 +212,8 @@ async function render({
         }
         if (!key || key === "key") {
             key = "object";
-        } else if (key === "{}" || (!key && data.method)) {
-            key = data.method ? data.method.split(".")[0] : undefined;
+        } else if (key === "{}" || (!key && data.execute)) {
+            key = data.execute ? data.execute.split(".")[1] : undefined;
         }
         if (!key) {
             return;
@@ -466,7 +466,7 @@ async function renderTemplate(template, data, key, index, keyPath) {
             renderData = renderData[0];
 
         const keys = Object.keys(renderData);
-        if (renderType === "object" && data.method?.endsWith(".read")) {
+        if (renderType === "object" && data.execute?.endsWith(".read")) {
             const present = new Set(keys);
             for (const [id, element] of templateData.clones) {
                 if (present.has(element.getAttribute("renderedKey"))) continue;

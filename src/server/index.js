@@ -416,7 +416,7 @@ export async function HTML({
                                 fetchedFile = await resolveFile(pathname);
                             } else if (db) {
                                 const data = await db.execute({
-                                    method: "db.object.read",
+                                    execute: "db.object.read",
                                     host,
                                     array: "files",
                                     filter: { query: { pathname } },
@@ -515,7 +515,7 @@ export async function HTML({
                                     data = dbCache.get(cacheKey);
                                 } else {
                                     data = await db.execute({
-                                        method: "db.object.read",
+                                        execute: "db.object.read",
                                         host,
                                         array,
                                         ...(objectId && { object: documentSelector(objectId) }),
