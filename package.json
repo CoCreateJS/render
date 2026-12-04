@@ -37,15 +37,15 @@
   "main": "./src/server/index.js",
   "browser": "./src/client/index.js",
   "dependencies": {
-    "@cocreate/actions": "^2.0.1",
-    "@cocreate/evaluate": "^1.0.0",
-    "@cocreate/api": "^2.1.1",
-    "@cocreate/element-prototype": "^2.0.1",
-    "@cocreate/observer": "^2.0.1",
-    "@cocreate/utils": "^2.0.2"
+    "@cocreate/actions": "^2.0.2",
+    "@cocreate/evaluate": "^2.0.0",
+    "@cocreate/api": "^2.1.3",
+    "@cocreate/element-prototype": "^2.0.2",
+    "@cocreate/observer": "^2.0.2",
+    "@cocreate/utils": "^2.0.3"
   },
   "devDependencies": {
-    "@cocreate/webpack": "^2.0.1"
+    "@cocreate/webpack": "^2.0.2"
   },
   "exports": {
     ".": {
