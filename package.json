@@ -1,16 +1,27 @@
 {
   "name": "@cocreate/render",
   "version": "3.0.0",
-  "description": "A simple render component in vanilla javascript. Easily configured using HTML5 attributes and/or JavaScript API.",
+  "description": "Declarative JavaScript rendering for browser interfaces and Node.js server output, mapping application data and HTML templates into dynamic content through standard HTML attributes or a programmatic API.",
   "keywords": [
-    "render",
-    "low-code",
-    "realtime",
-    "realtime-framework",
-    "collaboration",
-    "shared-editing",
+    "cocreatejs",
+    "javascript",
+    "browser",
+    "nodejs",
+    "html",
+    "rendering",
+    "data-driven",
+    "declarative",
+    "dom",
+    "components",
+    "server-side-rendering",
+    "html-templates",
+    "templates",
+    "javascript-framework",
     "html5-framework",
-    "javascript-framework"
+    "data-binding",
+    "reactive",
+    "headless",
+    "composable"
   ],
   "publishConfig": {
     "access": "public"
