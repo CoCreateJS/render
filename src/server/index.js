@@ -394,6 +394,13 @@ export async function HTML({
                 const isSrc = el.hasAttribute("src") && !SKIP_SRC_ELEMENTS.has(el.tagName);
                 const isData = el.hasAttribute("array");
 
+                // HTML entity decoding depends on browser parsing. Leave these elements
+                // untouched so the client observer can retrieve and decode them.
+                if ((isSrc || isData) &&
+                    getValueAttribute(el, "decode", "set-value")?.toLowerCase() === "html-entities") {
+                    continue;
+                }
+
                 // 1. Process File Source [src]
                 if (isSrc) {
                     let src = el.getAttribute("src");

@@ -75,13 +75,29 @@ test('CRUD identity without a key preserves element content', async () => {
     assert.doesNotMatch(result, /must not render/);
 });
 
-test('decoding and type conversion work without browser globals', async () => {
+test('non-HTML decoding and type conversion work without browser globals', async () => {
     const result = await render('<div array="parts" key="src" set-value-decode="json" set-value-type="array.$keys"></div>', {
         db: { execute: async () => ({ object: [{ src: '{"name":"APIs"}' }] }) }
     });
     assert.match(result, /\[\s*"name"\s*\]/);
-    const decoded = await render('<div src="/part.html" set-value-decode="html-entities"></div>', {
-        resolveFile: async () => ({ src: '&lt;p&gt;&copy; APIs&lt;/p&gt;' })
+});
+
+test('HTML entity decoding is deferred to the client without SSR retrieval or mutation', async () => {
+    const source = '<div src="/part.html" value-decode="base64" set-value-decode="html-entities" data-original="yes">&lt;original&gt;</div>';
+    const requests = [];
+    const result = await render(source, {
+        resolveFile: async pathname => { requests.push(`file:${pathname}`); return { src: '&lt;p&gt;file&lt;/p&gt;' }; },
+        db: { execute: async () => { requests.push('database'); return { object: [{ src: '&lt;p&gt;db&lt;/p&gt;' }] }; } }
     });
-    assert.match(decoded, /<p>© APIs<\/p>/);
+    assert.equal(requests.length, 0);
+    assert.equal(result, source);
+    assert.doesNotMatch(result, /rendered="true"/);
+
+    const databaseSource = '<div array="parts" key="src" value-decode="html-entities" data-original="yes">&lt;original&gt;</div>';
+    const databaseResult = await render(databaseSource, {
+        db: { execute: async () => { requests.push('database'); return { object: [{ src: '&lt;p&gt;db&lt;/p&gt;' }] }; } }
+    });
+    assert.equal(requests.length, 0);
+    assert.equal(databaseResult, databaseSource);
+    assert.doesNotMatch(databaseResult, /rendered="true"/);
 });
