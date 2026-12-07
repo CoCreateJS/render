@@ -40,8 +40,59 @@ async function bind(node, context, owner) {
 	} else if (node.nodeType === 1) {
 		await node.setValue(await resolve(original, context, keys, node), true);
 	} else node.textContent = await resolve(original, context, keys, node);
-	node.rendered = { placeholder: original, keys, owner };
+	node.rendered = { placeholder: original, keys, owner, context };
 	owner.rendered.bindings.add(node);
+}
+
+function isTemplateBoundary(node) {
+	return node?.tagName === "TEMPLATE" || node?.hasAttribute("template");
+}
+
+const renderRootData = Symbol("renderRootData");
+const renderScopeInfo = Symbol("renderScopeInfo");
+
+function selectRenderKey(data, key) {
+	if (key === "$data") return data?.[renderRootData] ?? data?.data ?? data;
+	const scoped = getValueFromObject(data, key);
+	return scoped;
+}
+
+function setPath(target, path, value) {
+	const parts = path.split(".");
+	let scope = target;
+	for (let i = 0; i < parts.length - 1; i++) {
+		scope[parts[i]] = { ...(scope[parts[i]] || {}) };
+		scope = scope[parts[i]];
+	}
+	scope[parts.at(-1)] = value;
+}
+
+function renderAlias(template, key) {
+	return template.getAttribute("render-as") ||
+		(key === "$data" ? "item" : key);
+}
+
+function scopedContext(context, key, alias) {
+	const scope = { ...context };
+	setPath(scope, alias || key, selectRenderKey(context, key));
+	Object.defineProperty(scope, renderScopeInfo, {
+		value: { parent: context, key, alias: alias || key },
+		enumerable: true
+	});
+	return scope;
+}
+
+function refreshScopedContext(context) {
+	const info = context?.[renderScopeInfo];
+	if (!info) return context;
+	const parent = refreshScopedContext(info.parent);
+	const refreshed = { ...parent };
+	setPath(refreshed, info.alias, selectRenderKey(parent, info.key));
+	Object.defineProperty(refreshed, renderScopeInfo, {
+		value: info,
+		enumerable: true
+	});
+	return refreshed;
 }
 
 async function walk(node, context, owner) {
@@ -50,9 +101,16 @@ async function walk(node, context, owner) {
 		return;
 	}
 	if (node.nodeType !== 1) return;
+	let nodeContext = context;
+	if (node.hasAttribute("render-key") && !isTemplateBoundary(node)) {
+		const key = node.getAttribute("render-key");
+		const alias = node.getAttribute("render-as") || key;
+		nodeContext = scopedContext(context, key, alias);
+		node.renderedScope = { key, alias, context: nodeContext };
+	}
 	for (const attr of Array.from(node.attributes))
 		if (attr.name.includes("$") || attr.value.includes("$"))
-			await bind(attr, context, owner);
+			await bind(attr, nodeContext, owner);
 	// Whole-element bindings own their contents; mixed content keeps node-level bindings.
 	if (
 		node.childNodes.length === 1 &&
@@ -68,44 +126,34 @@ async function walk(node, context, owner) {
 		).toLowerCase() !== "outerhtml"
 	) {
 		node.rendered = { placeholder: node.firstChild.textContent };
-		await bind(node, context, owner);
+		await bind(node, nodeContext, owner);
 		return;
 	}
 	for (const child of Array.from(node.childNodes)) {
-		if (
-			child.nodeType === 1 &&
-			(child.hasAttribute("render-query") ||
-				(child.hasAttribute("render") && ownedTemplate(child)))
-		)
-			await initialize(child, context);
-		else if (child.nodeType === 1 && child.hasAttribute("render"))
-			await renderTemplate(child, context, { nested: true });
-		else await walk(child, context, owner);
+		if (child.nodeType === 1 && isTemplateBoundary(child))
+			await renderTemplate(child, nodeContext);
+		else await walk(child, nodeContext, owner);
 	}
 }
 
 export async function renderTemplate(
 	template,
 	data,
-	{ startingIndex = 0, append = false, nested = false, renderType } = {}
+	{ startingIndex = 0, append = false } = {}
 ) {
-	const key = template.getAttribute("render") || "object";
-	const alias = template.getAttribute("render-as") || key;
-	let input = getValueFromObject(data, key);
-	if (input === undefined && data.data)
-		input = getValueFromObject(data.data, key);
-	if (input === undefined && /^[\[{]/.test(key.trim()))
-		input = JSON.parse(key);
-	if (key === "object" && input === undefined && Array.isArray(data.data))
-		input = data.data;
-	const type = renderType ?? template.getAttribute("render-type");
-	if (type === "object" && Array.isArray(input) && input.length === 1)
-		input = input[0];
+	const key = template.getAttribute("render-key");
+	if (!key)
+		throw new TypeError("A render template requires a render-key attribute.");
+	if (!isTemplateBoundary(template))
+		throw new TypeError("Only an explicit template boundary can create clones.");
+	const alias = renderAlias(template, key);
+	const input = selectRenderKey(data, key);
+	const type = template.getAttribute("render-type");
 	const fields =
 		input !== null &&
 		typeof input === "object" &&
 		!Array.isArray(input) &&
-		(nested || type === "object");
+		type === "object";
 	const exclude = (template.getAttribute("render-exclude") || "")
 		.split(",")
 		.map((k) => k.trim());
@@ -142,8 +190,8 @@ export async function renderTemplate(
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i],
 			index = startingIndex + i,
-			id = String(fields ? item.key : (item?._id ?? item?.uuid ?? index));
-		if (template.clones.has(id)) continue;
+			cloneKey = String(fields ? item.key : index);
+		if (template.clones.has(cloneKey)) continue;
 		let clone =
 			template.tagName === "TEMPLATE"
 				? template.content.cloneNode(true)
@@ -166,22 +214,15 @@ export async function renderTemplate(
 			}
 		}
 		clone.hidden = false;
-		clone.setAttribute("render-clone", "");
-		clone.setAttribute("eid", id);
+		clone.setAttribute("rendered-key", alias);
 		clone.template = template;
 		const context = { ...data, index };
-		const parts = alias.split(".");
-		let scope = context;
-		for (let j = 0; j < parts.length - 1; j++) {
-			scope[parts[j]] = { ...scope[parts[j]] };
-			scope = scope[parts[j]];
-		}
-		scope[parts.at(-1)] = item;
-		if (fields) clone.setAttribute("renderedKey", item.key);
+		delete context[renderScopeInfo];
+		setPath(context, alias, item);
 		clone.rendered = { data: context, index, bindings: new Set() };
 		previous.after(clone);
 		previous = clone;
-		template.clones.set(id, clone);
+		template.clones.set(cloneKey, clone);
 		await walk(clone, context, clone);
 	}
 	template.renderData.count = template.clones.size;
@@ -189,14 +230,18 @@ export async function renderTemplate(
 }
 
 function ownedTemplate(source) {
-	return [...source.querySelectorAll("template")].find(
-		(t) => t.parentElement.closest("[render],[render-query]") === source
+	return [...source.querySelectorAll("template,[template]")].find(
+		(t) => !t.hasAttribute("rendered-key") &&
+			!t.parentElement?.closest("template,[template],[rendered-key]")
 	);
 }
 
 function inline(value, context) {
 	if (value == null) return undefined;
 	if (/^[\[{]/.test(value.trim())) return JSON.parse(value);
+	if (context?.[renderRootData] !== undefined) {
+		return selectRenderKey(context, value);
+	}
 	return getValueFromObject(context, value);
 }
 
@@ -210,18 +255,40 @@ export async function render({
 	const selector = source.getAttribute("render-query");
 	const templates = selector
 		? [...source.ownerDocument.querySelectorAll(selector)].filter(
-				(t) => !t.hasAttribute("render-clone")
+				(t) =>
+					isTemplateBoundary(t) &&
+					!t.hasAttribute("rendered-key") &&
+					!t.parentElement?.closest("[rendered-key]")
 			)
-		: [ownedTemplate(source) || source];
+		: isTemplateBoundary(source)
+			? [source]
+			: [ownedTemplate(source)].filter(Boolean);
 	source.template = templates.length === 1 ? templates[0] : templates;
 	source.renderData = data;
-	const alias = source.getAttribute("render-as") || "data";
 	const context = {
 		...parent,
-		...(data && !Array.isArray(data) ? data : {}),
-		[alias]: data
+		...(data && typeof data === "object" ? data : {})
 	};
-	source.rendered = { data, renderAs: alias, parent };
+	if (!data || typeof data !== "object" || !Object.hasOwn(data, "data"))
+		context.data = data;
+	Object.defineProperty(context, renderRootData, {
+		value: data,
+		enumerable: true
+	});
+	source.rendered = { data, parent, context, bindings: new Set() };
+	if (!templates.length) {
+		let scope = context;
+		if (source.hasAttribute("render-key")) {
+			const key = source.getAttribute("render-key");
+			const alias = source.getAttribute("render-as") ||
+				(key === "$data" ? "item" : key);
+			scope = scopedContext(context, key, alias);
+			source.renderedScope = { key, alias, context: scope };
+		}
+		for (const child of Array.from(source.childNodes))
+			await walk(child, scope, source);
+		return;
+	}
 	for (const original of templates) {
 		let template = original;
 		if (
@@ -240,20 +307,16 @@ export async function render({
 		}
 		template.renderSource = source;
 		if (template !== original) source.template = template;
-		let ctx = context;
-		if (!template.hasAttribute("render"))
-			ctx = { ...context, object: data?.object ?? data };
-		await renderTemplate(template, ctx, {
+		await renderTemplate(template, context, {
 			startingIndex,
-			append,
-			renderType: source.getAttribute("render-type") ?? undefined
+			append
 		});
 	}
 }
 
 async function initialize(source, parent = {}) {
 	if (
-		source.hasAttribute("render-clone") ||
+		source.hasAttribute("rendered-key") ||
 		source.tagName === "TEMPLATE" ||
 		(source.renderSource && source.renderSource !== source)
 	)
@@ -264,10 +327,9 @@ async function initialize(source, parent = {}) {
 		source.template = source.ownerDocument.querySelector(
 			source.getAttribute("render-query")
 		);
-		source.rendered ??= {
-			parent,
-			renderAs: source.getAttribute("render-as") || "data"
-		};
+		if (!isTemplateBoundary(source.template))
+			throw new TypeError("render-query must select an explicit template boundary.");
+		source.rendered ??= { parent };
 	}
 }
 
@@ -279,10 +341,10 @@ async function init(element) {
 	)
 		element = [element];
 	else if (!element)
-		element = document.querySelectorAll("[render],[render-query]");
+		element = document.querySelectorAll("[render],[render-query],[render-key]");
 	for (const source of element) {
 		if (
-			!source.closest("template,[render-clone]") &&
+			!source.closest("template,[rendered-key]") &&
 			!source.parentElement?.closest("[render],[render-query]")
 		)
 			await initialize(source);
@@ -305,7 +367,10 @@ export async function update(clone, key, value) {
 					key.startsWith(k + ".")
 			)
 		) {
-			await bind(node, context, clone);
+			const nodeContext = refreshScopedContext(
+				node.rendered.context ?? context
+			);
+			await bind(node, nodeContext, clone);
 			count++;
 		}
 	}
@@ -322,9 +387,9 @@ export function remove(clone) {
 Observer.init({
 	name: "render",
 	types: ["addedNodes"],
-	selector: "[render], [render-query]",
+	selector: "[render], [render-query], [render-key]",
 	callback: async (mutation) => {
-		if (!mutation.target.closest("[render-clone],template"))
+		if (!mutation.target.closest("[rendered-key],template"))
 			await init(mutation.target);
 	}
 });
@@ -332,9 +397,9 @@ Observer.init({
 Observer.init({
 	name: "renderAttributes",
 	types: ["attributes"],
-	attributeFilter: ["render", "render-query"],
+	attributeFilter: ["render", "render-query", "render-key", "render-as", "render-type"],
 	callback: async (mutation) => {
-		if (!mutation.target.closest("[render-clone],template"))
+		if (!mutation.target.closest("[rendered-key],template"))
 			await initialize(mutation.target);
 	}
 });

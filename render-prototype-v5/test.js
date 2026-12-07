@@ -70,7 +70,7 @@ async function main() {
 	try {
 		const page = await browser.newPage();
 		await page.setContent(
-			'<div id="source" render-query="#t"></div><article id="t" render="object" render-as="item"><h2 title="$item.name">$item.name / $item.price</h2><p>$item[$item.selected]</p><section render="item.children" render-as="child"><b>$child.name</b></section></article>'
+			'<div id="source" render-query="#t"></div><article id="t" template render-key="object" render-as="item"><h2 title="$item.name">$item.name / $item.price</h2><p>$item[$item.selected]</p><section template render-key="item.children" render-as="child"><b>$child.name</b></section></article>'
 		);
 		await page.addStyleTag({
 			path: path.join(here, "preview.css")
@@ -95,7 +95,10 @@ async function main() {
 			path: screenshotPath
 		});
 		console.log(`Rendered HTML screenshot: ${screenshotPath}`);
-		console.log(JSON.stringify(result, null, 2));
+		console.log("Mixed render HTML snapshot:");
+		console.log(result.mixedSnapshot);
+		const { mixedSnapshot, ...summary } = result;
+		console.log(JSON.stringify(summary, null, 2));
 		if (result.tests.some((test) => !test.pass)) process.exitCode = 1;
 	} finally {
 		await browser.close();
