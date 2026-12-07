@@ -1,0 +1,128 @@
+{
+  "tests": [
+    {
+      "name": "array cloning",
+      "pass": true
+    },
+    {
+      "name": "ownership",
+      "pass": true
+    },
+    {
+      "name": "sibling placeholders",
+      "pass": true
+    },
+    {
+      "name": "attribute placeholder",
+      "pass": true
+    },
+    {
+      "name": "nested placeholder",
+      "pass": true
+    },
+    {
+      "name": "nested list",
+      "pass": true
+    },
+    {
+      "name": "selective update",
+      "pass": true
+    },
+    {
+      "name": "dynamic dependency",
+      "pass": true
+    },
+    {
+      "name": "pagination append",
+      "pass": true
+    },
+    {
+      "name": "delete",
+      "pass": true
+    },
+    {
+      "name": "object rendering",
+      "pass": true
+    },
+    {
+      "name": "nested object entries",
+      "pass": true
+    },
+    {
+      "name": "editable key and value attributes",
+      "pass": true
+    },
+    {
+      "name": "parent context retained",
+      "pass": true
+    },
+    {
+      "name": "recursive object entries",
+      "pass": true
+    },
+    {
+      "name": "mixed array and object types",
+      "pass": true
+    },
+    {
+      "name": "legacy scalar type and null",
+      "pass": true
+    },
+    {
+      "name": "field dependency update",
+      "pass": true
+    },
+    {
+      "name": "source object mode, dotted alias and filters",
+      "pass": true
+    },
+    {
+      "name": "inline JSON implicit native template",
+      "pass": true
+    },
+    {
+      "name": "query-only initialization",
+      "pass": true
+    },
+    {
+      "name": "source alias and external template",
+      "pass": true
+    },
+    {
+      "name": "shared external template isolation",
+      "pass": true
+    },
+    {
+      "name": "nested source aliases",
+      "pass": true
+    },
+    {
+      "name": "observer insertion",
+      "pass": true
+    },
+    {
+      "name": "observer attribute change",
+      "pass": true
+    },
+    {
+      "name": "HTML delegates to setValue",
+      "pass": true
+    },
+    {
+      "name": "text delegates to setValue",
+      "pass": true
+    },
+    {
+      "name": "mixed content preserves descendants",
+      "pass": true
+    },
+    {
+      "name": "element binding survives HTML replacement",
+      "pass": true
+    }
+  ],
+  "benchmark": {
+    "records": 1000,
+    "renderMs": 44
+  }
+}
