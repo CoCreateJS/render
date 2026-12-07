@@ -1,0 +1,30 @@
+<div id="people-source" render-query="#people-template"></div>
+<template id="people-template" render-key="records" render-as="person">
+	<article data-person-name="$person.name">
+		<h2>$person.name</h2>
+		<p class="city">$person.profile.city</p>
+		<ul>
+			<template render-key="person.tags" render-as="tag">
+				<li>$tag</li>
+			</template>
+		</ul>
+	</article>
+</template>
+
+<template id="settings-template" render-key="settings" render-as="setting" render-type="object">
+	<p>$setting.key=$setting.value</p>
+</template>
+
+<template id="multi-template" render-key="$data" render-as="item">
+	<h3>$item.label</h3>
+	<p>$item.value</p>
+</template>
+
+<template id="reverse-template" render-key="$data" render-as="item" render-direction="reverse">
+	<h3>$item.label</h3>
+	<p>$item.value</p>
+</template>
+
+<div id="attribute-template" template render-key="records" render-as="record">
+	<strong data-name="$record.name">$record.name</strong>
+</div>
