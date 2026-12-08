@@ -1,6 +1,6 @@
 # CoCreate-render
 
-A simple render component in vanilla javascript. Easily configured using HTML5 attributes and/or JavaScript API. Take it for a spin in our [playground!](https://CoCreateJS.com/docs/render)
+A declarative browser renderer with reactive array and object data, plus a separate stateless server-side HTML renderer. Take it for a spin in our [playground](https://CoCreateJS.com/docs/render).
 
 ![minified](https://img.badgesize.io/https://cdn.CoCreateJS.com/render/latest/CoCreate-render.min.js?style=flat-square&label=minified&color=orange)
 ![gzip](https://img.badgesize.io/https://cdn.CoCreateJS.com/render/latest/CoCreate-render.min.js?compression=gzip&style=flat-square&label=gzip&color=yellow)
@@ -13,7 +13,74 @@ A simple render component in vanilla javascript. Easily configured using HTML5 a
 
 ## [Docs & Demo](https://CoCreateJS.com/docs/render)
 
-For a complete guide and working demo refer to the [doumentation](https://CoCreateJS.com/docs/render)
+For the browser contract and examples, see the guide below or the [documentation page](https://CoCreateJS.com/docs/render).
+
+## Browser renderer
+
+Each template owns its active render data and reconciles its rendered entries when that data changes. A source element's `render-query` identifies the target templates for values sent through `element.renderValue(data)`.
+
+### Template markup
+
+```html
+<div array="apps" object="" key="records" render-query="#app-template"></div>
+
+<template id="app-template" render-key="$data">
+  <article>
+    <h2>$item.name</h2>
+    <span>$item.environment</span>
+  </article>
+</template>
+```
+
+`render-query` is on a source element. It selects template elements that receive the source element's `getValue()` result. A template is defined by `render-key`; `render-as` and `render-type` are optional modifiers. A native `<template>` or an element with the `template` attribute can define a template.
+
+### Template attributes
+
+| Attribute | Meaning |
+| --- | --- |
+| `render-key` | Required key path selected from the data passed to the template. Use `$data` for the complete data value. |
+| `render-as` | Optional alias for the selected key in expressions. Without it, the key path supplies the alias. |
+| `render-type="object"` | Treat a plain object at `render-key` as key/value entries. Arrays render as their items by default; a non-array value renders as one entry. |
+| `render-direction="reverse"` | Place entries in reverse sibling order. |
+| `render` | Optional JSON text used as initial data for the template. |
+| `render-query` | On a source element, selector for the templates that receive the source value. |
+
+Rendered element roots receive a `rendered-key` attribute containing their render alias. This is renderer metadata; application identity belongs in the template markup and data, for example `$item._id`.
+
+### JavaScript API
+
+```javascript
+import { initialize, observe } from "@cocreate/render/client";
+
+const template = document.querySelector("#app-template");
+const render = initialize(template);
+
+await render({
+  records: [
+    { name: "Ada", environment: "production" },
+    { name: "Grace", environment: "staging" }
+  ]
+});
+
+// The template owns a reactive data proxy. Native mutations reconcile its DOM.
+render.data.records.push({ name: "Lin", environment: "development" });
+await render.ready;
+
+// Render initializes render-query sources and supplies renderValue(data).
+const source = document.querySelector("[render-query]");
+const nextData = { records: [{ name: "Lin", environment: "development" }] };
+await source.renderValue(nextData);
+
+// The browser entry calls observe() automatically. Call it with a root to scan
+// a specific subtree and observe subsequently added render markup there.
+observe(document.querySelector("#app"));
+```
+
+`initialize(template)` returns `template.render(data)`. The function exposes `render.data` (the reactive data) and `render.ready` (the latest reconciliation promise). Render initializes templates and `[render-query]` sources automatically. If a source does not already provide `renderValue`, Render adds it; the method resolves targets with `queryElements({ element: source, prefix: "render" })` and calls each target template's `render(data)`. Render sends the source's current `getValue()` on initialization and when `render-query` changes. An `input` listener forwards values when the source itself emits an input event; Render does not dispatch that event. `RenderData(data, onChange)` is also exported for direct use. `disconnect(renderedRoot)` releases renderer ownership for a rendered entry.
+
+Expressions use CoCreate Evaluate syntax, such as `$item.name` and `$data.records.0.name`. The renderer awaits expression evaluation before applying text, attribute, or value bindings.
+
+This browser API replaces the previous `renderValue`, `sources`, and `renderedNodes` client API. Server imports remain at `@cocreate/render/server` and are unchanged.
 
 ## CDN
 

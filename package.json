@@ -1,7 +1,7 @@
 {
   "name": "@cocreate/render",
   "version": "3.0.0",
-  "description": "Declarative JavaScript rendering for browser interfaces and Node.js server output, mapping application data and HTML templates into dynamic content through standard HTML attributes or a programmatic API.",
+  "description": "Reactive declarative browser rendering from HTML templates and a stateless Node.js server-side HTML renderer.",
   "keywords": [
     "cocreatejs",
     "javascript",
