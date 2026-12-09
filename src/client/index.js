@@ -57,6 +57,32 @@ const templateSelector = "template[render-key], [template][render-key]";
 const sourceSelector = "[render-query]";
 const observedSelector = `${templateSelector}, ${sourceSelector}`;
 const initializedSources = new WeakSet();
+const internalMoves = new WeakMap();
+
+function moveRenderedNode(previous, insert, node) {
+	if (node.parentNode && node.nodeType === 1) {
+		const moves = internalMoves.get(node) || [];
+		moves.push({ parent: node.parentNode, previous: node.previousSibling, next: node.nextSibling });
+		internalMoves.set(node, moves);
+	}
+	previous[insert](node);
+}
+
+function onRenderedRemoval({ target, mutationOrigin, move }) {
+	// Moving an ancestor does not remove its descendants from their own template.
+	if (move?.isDescendant) return;
+	const moves = internalMoves.get(target);
+	if (moves?.length && move) {
+		const index = moves.findIndex(entry => entry.parent === mutationOrigin &&
+			entry.previous === move.from.previousSibling && entry.next === move.from.nextSibling);
+		if (index !== -1) {
+			moves.splice(index, 1);
+			if (!moves.length) internalMoves.delete(target);
+			return;
+		}
+	}
+	if (target.rendered?.template) target.rendered.disconnect();
+}
 
 function getDefinition(template) {
 	if (template.tagName === "TEMPLATE") return template.content.cloneNode(true);
@@ -290,7 +316,7 @@ async function reconcile(template, scope, isCurrent = () => true) {
 		const orderedNodes =
 			step === "previousSibling" ? [...state.nodes].reverse() : state.nodes;
 		for (const part of orderedNodes) {
-			if (previous[step] !== part) previous[insert](part);
+			if (previous[step] !== part) moveRenderedNode(previous, insert, part);
 			previous = part;
 		}
 
@@ -390,7 +416,13 @@ export function observe(root = document) {
 		attributeFilter: ["render-query"],
 		callback: ({ target }) => scan(target)
 	});
-	return [templatesObserver, sourcesObserver];
+	const removalsObserver = Observer.init({
+		name: "renderRemovals",
+		types: ["removedNodes"],
+		selector: "[rendered-key]",
+		callback: onRenderedRemoval
+	});
+	return [templatesObserver, sourcesObserver, removalsObserver];
 }
 
 if (typeof document !== "undefined") observe();
