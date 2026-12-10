@@ -1,3 +1,17 @@
+# [3.1.0](https://github.com/CoCreateJS/render/compare/v3.0.0...v3.1.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **render:** defer entity decoding to client ([ffc0102](https://github.com/CoCreateJS/render/commit/ffc01022093426a2e9f00bfa1846b71f1a306321))
+* update dependencies and release automation ([b2d0da4](https://github.com/CoCreateJS/render/commit/b2d0da4c76dbebfa7979f99ee5239d45c0cadd94))
+
+
+### Features
+
+* **render:** add V8 clean reactive prototype ([ca98d77](https://github.com/CoCreateJS/render/commit/ca98d7737eda2c564311e3c1e4c971f22626511b))
+* **render:** use async Evaluate in prototype ([0cd9498](https://github.com/CoCreateJS/render/commit/0cd9498fa67d0aa0daa6d860070a97ac06d64ebc))
+
 # [3.0.0](https://github.com/CoCreateJS/render/compare/v2.0.2...v3.0.0) (2026-12-04)
 
 
