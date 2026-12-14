@@ -114,7 +114,7 @@ const createScope = (data) => ({
 });
 
 const getIdentity = (item) =>
-	item && typeof item === "object" ? (item._id ?? item) : item;
+	item && typeof item === "object" ? (item.uuid ?? item) : item;
 
 function getDirection(template) {
 	return template.getAttribute("render-direction") === "reverse"
