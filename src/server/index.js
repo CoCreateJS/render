@@ -1,4 +1,4 @@
-import { documentSelector, checkValue, ObjectId, HTMLScanner, getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
+import { checkValue, ObjectId, HTMLScanner, getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
 
 
 function transformChunk(element, value) {
@@ -525,7 +525,7 @@ export async function HTML({
                                         execute: "db.object.read",
                                         host,
                                         array,
-                                        ...(objectId && { object: documentSelector(objectId) }),
+                                        ...(objectId && { object: { uuid: objectId } }),
                                         filter,
                                         state,
                                         organizationId
