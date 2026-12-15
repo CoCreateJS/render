@@ -48,13 +48,15 @@ for (const hasHead of [true, false]) {
     for (const useFileResolver of [true, false]) {
         test(`processes src → CRUD → src → CRUD with head=${hasHead}, resolver=${useFileResolver}`, async () => {
             const calls = [];
-            const files = {
-                '/component.html': `<section>${link}<div array="components" object="first" key="src"></div></section>`,
-                '/nested.html': '<article><link rel="stylesheet" href="/nested.css"><div array="components" object="second" key="src"></div></article>'
+        const firstUuid = '01a24cb43a69766a8db8ab56e894d2be';
+        const secondUuid = '01a24cb43a697fa7b445998034d5f84d';
+        const files = {
+                '/component.html': `<section>${link}<div array="components" object="${firstUuid}" key="src"></div></section>`,
+                '/nested.html': `<article><link rel="stylesheet" href="/nested.css"><div array="components" object="${secondUuid}" key="src"></div></article>`
             };
             const records = {
-                first: '<aside><link rel="stylesheet" href="/data.css"><div src="/nested.html"></div></aside>',
-                second: `<footer>${link}<strong>Deep content</strong></footer>`
+                [firstUuid]: '<aside><link rel="stylesheet" href="/data.css"><div src="/nested.html"></div></aside>',
+                [secondUuid]: `<footer>${link}<strong>Deep content</strong></footer>`
             };
             const resolveFile = async (pathname) => {
                 calls.push(pathname);
@@ -68,7 +70,7 @@ for (const hasHead of [true, false]) {
                         if (request.array === 'files') {
                             return { object: [await resolveFile(request.filter.query.pathname)] };
                         }
-                        const id = request.object._id;
+                        const id = request.object.uuid;
                         calls.push(id);
                         assert.ok(records[id], `Unexpected record: ${id}`);
                         return { object: [{ src: records[id] }] };
@@ -80,7 +82,7 @@ for (const hasHead of [true, false]) {
                 ? `<html><head><title>Root</title></head><body>${content}</body></html>`
                 : content;
             const result = await render(root, options);
-            assert.deepEqual(calls, ['/component.html', 'first', '/nested.html', 'second']);
+            assert.deepEqual(calls, ['/component.html', firstUuid, '/nested.html', secondUuid]);
             assert.ok(result.includes('<strong>Deep content</strong>'));
             assert.doesNotMatch(result, /error="/);
             if (hasHead) {
