@@ -376,7 +376,7 @@ export function initialize(template) {
 }
 
 async function renderSourceValue(source, data) {
-	const templates = queryElements({ element: source, prefix: "render" });
+	const templates = queryElements({ element: source, prefix: "render-" });
 	return Promise.all(
 		templates.map((template) => (template.render || initialize(template))(data))
 	);
