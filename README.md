@@ -17,7 +17,7 @@ For the browser contract and examples, see the guide below or the [documentation
 
 ## Browser renderer
 
-Each template owns its active render data and reconciles its rendered entries when that data changes. A source element's `render-query` identifies the target templates for values sent through `element.renderValue(data)`.
+Each template owns its active render data and reconciles its rendered entries when that data changes. A source element's `render-query` identifies the target templates for values sent through `element.renderData(data)`.
 
 ### Template markup
 
@@ -66,10 +66,10 @@ await render({
 render.data.records.push({ name: "Lin", environment: "development" });
 await render.ready;
 
-// Render initializes render-query sources and supplies renderValue(data).
+// Render initializes render-query sources and supplies renderData(data).
 const source = document.querySelector("[render-query]");
 const nextData = { records: [{ name: "Lin", environment: "development" }] };
-await source.renderValue(nextData);
+await source.renderData(nextData);
 
 // The browser entry calls observe() automatically. Call it with a root to scan
 // a specific subtree and observe subsequently added render markup there.

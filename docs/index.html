@@ -77,7 +77,7 @@ const render = initialize(document.querySelector("#app-template"));
 await render({ records: [{ name: "Ada", environment: "production" }] });
 render.data.records.push({ name: "Grace", environment: "staging" });
 await render.ready;</code></pre>
-			<p>The returned function is also available as <code>template.render</code>. It exposes the reactive <code>render.data</code> value and the latest <code>render.ready</code> promise. Render initializes templates and <code>render-query</code> sources, supplies <code>renderValue(data)</code> when needed, and forwards source values to queried templates. An input listener forwards values when the source itself emits an input event. Expressions use Evaluate syntax such as <code>$item.name</code> and <code>$data.records.0.name</code>.</p>
+			<p>The returned function is also available as <code>template.render</code>. It exposes the reactive <code>render.data</code> value and the latest <code>render.ready</code> promise. Render initializes templates and <code>render-query</code> sources, supplies <code>renderData(data)</code> when needed, and forwards source values to queried templates. An input listener forwards values when the source itself emits an input event. Expressions use Evaluate syntax such as <code>$item.name</code> and <code>$data.records.0.name</code>.</p>
 
 			<h2>Server rendering</h2>
 			<p>The stateless server HTML renderer remains available from <code>@cocreate/render/server</code>. See the package README for its server API.</p>
