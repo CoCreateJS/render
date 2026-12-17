@@ -56,7 +56,6 @@ function RenderData(input, change) {
 const templateSelector = "template[render-key], [template][render-key]";
 const sourceSelector = "[render-query]";
 const observedSelector = `${templateSelector}, ${sourceSelector}`;
-const initializedSources = new WeakSet();
 const internalMoves = new WeakMap();
 
 function moveRenderedNode(previous, insert, node) {
@@ -375,17 +374,19 @@ export function initialize(template) {
 	return template.render;
 }
 
-async function renderSourceValue(source, data) {
-	const templates = queryElements({ element: source, prefix: "render-" });
+async function renderData(data) {
+	const templates = queryElements({ element: this, prefix: "render-" });
 	return Promise.all(
 		templates.map((template) => (template.render || initialize(template))(data))
 	);
 }
 
 function initializeSource(source) {
-	if (!source.matches?.(sourceSelector) || initializedSources.has(source)) return;
-	initializedSources.add(source);
-	source.renderValue = (data) => renderSourceValue(source, data);
+	if (source.matches(sourceSelector)) {
+		source.renderData = renderData;
+	} else if (source.renderData === renderData) {
+		delete source.renderData;
+	}
 }
 
 /** Initialize templates and render-query sources already in the document. */
@@ -411,10 +412,15 @@ export function observe(root = document) {
 	});
 	const sourcesObserver = Observer.init({
 		name: "renderSources",
-		types: ["addedNodes", "attributes"],
+		types: ["addedNodes"],
 		selector: sourceSelector,
-		attributeFilter: ["render-query"],
 		callback: ({ target }) => scan(target)
+	});
+	const sourceAttributesObserver = Observer.init({
+		name: "renderSourceAttributes",
+		types: ["attributes"],
+		attributeFilter: ["render-query"],
+		callback: ({ target }) => initializeSource(target)
 	});
 	const removalsObserver = Observer.init({
 		name: "renderRemovals",
@@ -422,7 +428,7 @@ export function observe(root = document) {
 		selector: "[rendered-key]",
 		callback: onRenderedRemoval
 	});
-	return [templatesObserver, sourcesObserver, removalsObserver];
+	return [templatesObserver, sourcesObserver, sourceAttributesObserver, removalsObserver];
 }
 
 if (typeof document !== "undefined") observe();
