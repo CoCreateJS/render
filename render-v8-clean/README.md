@@ -6,7 +6,7 @@ V8 extends V7 with native `<template>` and `[template]` definitions, multi-node 
 
 ## JavaScript browser validation
 
-Run `NODE_PATH=/home/ubuntu/.local/lib/node_modules node test.js` to execute the browser fixtures with JavaScript Playwright and Chromium. `test-fixtures.html` supplies the DOM, `test-scenarios.js` exercises rendering and mutation behavior, and `test-mocks.js` provides test-only Evaluate, Observer, Utils and Element Prototype contracts. The runner also smoke-checks dot-index expressions against the real Evaluate package. Production imports in `render.js` remain unchanged. The runner prints rendered HTML snapshots and exits nonzero if a scenario fails.
+Run `NODE_PATH=/home/ubuntu/.local/lib/node_modules node test.js` to execute the browser fixtures with JavaScript Playwright and Chromium. `test-fixtures.html` supplies the DOM, `test-scenarios.js` exercises rendering and mutation behavior, and `test-mocks.js` provides test-only Evaluate, Observer, Utils and Elements Prototype contracts. The runner also smoke-checks dot-index expressions against the real Evaluate package. Production imports in `render.js` remain unchanged. The runner prints rendered HTML snapshots and exits nonzero if a scenario fails.
 
 ## Outstanding integration
 

@@ -102,7 +102,7 @@ const Observer = {
 	}
 };
 
-// Test-only subset of Element Prototype's value application contract.
+// Test-only subset of the Elements Prototype value application contract.
 HTMLElement.prototype.setValue = function (value, skip) {
 	this.mockSetValueCalls = (this.mockSetValueCalls || 0) + 1;
 	const type =

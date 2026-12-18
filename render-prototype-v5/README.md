@@ -23,4 +23,4 @@ Example:
 </template>
 ```
 
-The prototype uses `evaluateAsync`, Observer, Element Prototype, and Utils. It writes a preview screenshot to `/tmp/render-filter-example.png` when its browser harness runs. The harness and fixtures should be kept aligned with this contract before using them to validate behavior.
+The prototype uses `evaluateAsync`, Observer, the Elements Prototype API, and Utils. It writes a preview screenshot to `/tmp/render-filter-example.png` when its browser harness runs. The harness and fixtures should be kept aligned with this contract before using them to validate behavior.
