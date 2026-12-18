@@ -48,7 +48,6 @@
   "main": "./src/server/index.js",
   "browser": "./src/client/index.js",
   "dependencies": {
-    "@cocreate/actions": "^3.0.2",
     "@cocreate/evaluate": "^2.0.2",
     "@cocreate/api": "^3.1.1",
     "@cocreate/elements": "^3.1.1",
