@@ -302,7 +302,7 @@ async function reconcile(template, scope, isCurrent = () => true) {
 						binding.node.setAttribute(nextName, value);
 						binding.currentAttributeName = nextName;
 					}
-				} else if (binding.element) binding.node.setValue(result, true);
+				} else if (binding.element) binding.node.setValue(result);
 				else if (binding.node.nodeType === 2) binding.node.value = result ?? "";
 				else if (binding.node.textContent !== String(result ?? ""))
 					binding.node.textContent = result ?? "";

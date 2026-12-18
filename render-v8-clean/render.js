@@ -89,7 +89,7 @@ async function reconcile(template,scope,valid=()=>true) {
             if(!current()) break;
             binding.keys=dependencies;
             if(!Object.is(binding.last,result)||!binding.applied) {
-                if(binding.element) binding.node.setValue(result,true);
+                if(binding.element) binding.node.setValue(result);
 				else if(binding.node.nodeType===2) binding.node.value=result??'';
                 else if(binding.node.textContent!==String(result??'')) binding.node.textContent=result??'';
                 binding.last=result;binding.applied=true;

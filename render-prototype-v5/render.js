@@ -38,7 +38,7 @@ async function bind(node, context, owner) {
 			node = element.getAttributeNode(name);
 		} else node.value = value;
 	} else if (node.nodeType === 1) {
-		await node.setValue(await resolve(original, context, keys, node), true);
+		await node.setValue(await resolve(original, context, keys, node));
 	} else node.textContent = await resolve(original, context, keys, node);
 	node.rendered = { placeholder: original, keys, owner, context };
 	owner.rendered.bindings.add(node);
