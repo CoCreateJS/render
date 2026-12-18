@@ -1,7 +1,7 @@
 // Experimental DOM-owned renderer. No global node registry.
 import { evaluateAsync } from "@cocreate/evaluate";
 import Observer from "@cocreate/observer";
-import "@cocreate/element-prototype";
+import "@cocreate/elements";
 import { getValueFromObject } from "@cocreate/utils";
 
 async function resolve(original, context, keys, node) {

@@ -10,7 +10,7 @@
 import { evaluateAsync } from "@cocreate/evaluate";
 import { getValueFromObject, queryElements } from "@cocreate/utils";
 import Observer from "@cocreate/observer";
-import "@cocreate/element-prototype";
+import "@cocreate/elements";
 import "./index.css";
 
 function RenderData(input, change) {

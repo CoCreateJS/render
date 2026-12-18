@@ -2,7 +2,7 @@ import { RenderData } from './render-data.js';
 import { evaluateAsync } from '@cocreate/evaluate';
 import { getValueFromObject } from '@cocreate/utils';
 import Observer from '@cocreate/observer';
-import '@cocreate/element-prototype';
+import '@cocreate/elements';
 
 const selector = "template[render-key], [template][render-key]";
 const definition = t => {
